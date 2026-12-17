@@ -50,12 +50,11 @@ static uint32_t Fmac_Get_ParamValue( const fmac_RegFuncParam_t * const funcParam
 #define FMAC_REG_TIMEOUT_CNT             ( 0x1000u )
 
 /* The three buffer configuration registers share the position of the base and of the size fields */
-_Static_assert( ( FMAC_X1BUFCFG_X1_BASE_Pos     == FMAC_X2BUFCFG_X2_BASE_Pos     ) &&
-                ( FMAC_X1BUFCFG_X1_BASE_Pos     == FMAC_YBUFCFG_Y_BASE_Pos       ) &&
-                ( FMAC_X1BUFCFG_X1_BUF_SIZE_Pos == FMAC_X2BUFCFG_X2_BUF_SIZE_Pos ) &&
-                ( FMAC_X1BUFCFG_X1_BUF_SIZE_Pos == FMAC_YBUFCFG_Y_BUF_SIZE_Pos   ) &&
-                ( FMAC_X1BUFCFG_FULL_WM_Pos     == FMAC_YBUFCFG_EMPTY_WM_Pos     ),
-                "Fmac_Reg: buffer configuration registers have different field positions." );
+_Static_assert( FMAC_X1BUFCFG_X1_BASE_Pos     == FMAC_X2BUFCFG_X2_BASE_Pos,     "Fmac_Reg: position of X2_BASE differs." );
+_Static_assert( FMAC_X1BUFCFG_X1_BASE_Pos     == FMAC_YBUFCFG_Y_BASE_Pos,       "Fmac_Reg: position of Y_BASE differs." );
+_Static_assert( FMAC_X1BUFCFG_X1_BUF_SIZE_Pos == FMAC_X2BUFCFG_X2_BUF_SIZE_Pos, "Fmac_Reg: position of X2_BUF_SIZE differs." );
+_Static_assert( FMAC_X1BUFCFG_X1_BUF_SIZE_Pos == FMAC_YBUFCFG_Y_BUF_SIZE_Pos,   "Fmac_Reg: position of Y_BUF_SIZE differs." );
+_Static_assert( FMAC_X1BUFCFG_FULL_WM_Pos     == FMAC_YBUFCFG_EMPTY_WM_Pos,     "Fmac_Reg: position of EMPTY_WM differs." );
 
 /* =============================== MACROS =================================== */
 
@@ -248,7 +247,7 @@ fmac_RequestState_t Fmac_Reg_Reset_Unit( void )
  *        be written only while no function runs (FMAC_PARAM.START is cleared).
  *
  * \param regId  [in]: FMAC_X1BUFCFG, FMAC_X2BUFCFG or FMAC_YBUFCFG register ID
- * \param bufCfg [in]: Base address, size and watermark of the buffer. Must not be NULL.
+ * \param bufCfg [in]: Base address, size and watermark of the buffer. Must not be FMAC_NULL_PTR.
  */
 void Fmac_Reg_Set_BufCfg( fmac_RegId_t regId, const fmac_RegBufCfg_t * const bufCfg )
 {
@@ -283,7 +282,7 @@ void Fmac_Reg_Set_BufCfg( fmac_RegId_t regId, const fmac_RegBufCfg_t * const buf
  *        completed by the hardware after the requested count of writes to FMAC_WDATA (see
  *        \ref Fmac_Reg_Wait_FunctionDone), a filter function runs until \ref Fmac_Reg_Stop_Function.
  *
- * \param funcParam [in]: Function and its parameters. Must not be NULL.
+ * \param funcParam [in]: Function and its parameters. Must not be FMAC_NULL_PTR.
  */
 void Fmac_Reg_Start_Function( const fmac_RegFuncParam_t * const funcParam )
 {
@@ -306,7 +305,7 @@ void Fmac_Reg_Start_Function( const fmac_RegFuncParam_t * const funcParam )
  *        interrupt or in the DMA mode is read out by the interrupt or by the Gpdma channel at once and its request
  *        stops the function (START reads back as cleared) before the check, which is not a failure of the start.
  *
- * \param funcParam [in]: Function and its parameters. Must not be NULL.
+ * \param funcParam [in]: Function and its parameters. Must not be FMAC_NULL_PTR.
  *
  * \return Returns \ref FMAC_REQUEST_OK if the fields read back as written within the timeout.
  *         Otherwise returns \ref FMAC_REQUEST_ERROR.
@@ -418,7 +417,7 @@ uint32_t Fmac_Reg_Get_RdataAddr( void )
 /**
  * \brief Builds the value of FMAC_PARAM of a function without the START bit.
  *
- * \param funcParam [in]: Function and its parameters. Must not be NULL.
+ * \param funcParam [in]: Function and its parameters. Must not be FMAC_NULL_PTR.
  *
  * \return FUNC, R, Q and P fields of FMAC_PARAM.
  */

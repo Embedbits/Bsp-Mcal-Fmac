@@ -440,7 +440,7 @@ void setUp( void )
     TEST_ASSERT_EQUAL( REGMEM_REQUEST_OK, RegMem_Reset() );
 
 #if defined(FMAC)
-    utFmac_Isr               = NULL;
+    utFmac_Isr               = FMAC_NULL_PTR;
     utFmac_NvicHandlerResult = NVIC_REQUEST_OK;
     utFmac_ResetCnt          = 0u;
     utFmac_LastParam         = 0u;
@@ -495,12 +495,12 @@ void Ut_Fmac_Get_ModuleVersion_ReturnsVersion( void )
 
 
 /**
- * \brief   Fmac_Get_DefaultConfig() fills the default configuration, rejects NULL.
+ * \brief   Fmac_Get_DefaultConfig() fills the default configuration, rejects FMAC_NULL_PTR.
  *
  * \par Expected results
  * - FMAC_REQUEST_OK, POLL transfer mode, Gpdma1 channel 0 (input data) and channel 1 (results) low priority,
  *   IRQ priority 0, no callbacks.
- * - NULL pointer: FMAC_REQUEST_ERROR.
+ * - FMAC_NULL_PTR pointer: FMAC_REQUEST_ERROR.
  */
 void Ut_Fmac_Get_DefaultConfig_ReturnsDefaults( void )
 {
@@ -519,7 +519,7 @@ void Ut_Fmac_Get_DefaultConfig_ReturnsDefaults( void )
     TEST_ASSERT_NULL( config.XferCompleteCallback );
     TEST_ASSERT_NULL( config.ErrorCallback );
 
-    TEST_ASSERT_EQUAL( FMAC_REQUEST_ERROR, Fmac_Get_DefaultConfig( NULL ) );
+    TEST_ASSERT_EQUAL( FMAC_REQUEST_ERROR, Fmac_Get_DefaultConfig( FMAC_NULL_PTR ) );
 #else
     TEST_IGNORE_MESSAGE( UT_FMAC_NO_PERIPH_MSG );
 #endif /* FMAC */
@@ -557,7 +557,7 @@ void Ut_Fmac_NoPeripheral_AllFunctionsReturnError( void )
     TEST_ASSERT_EQUAL( FMAC_REQUEST_ERROR, Fmac_Set_FilterConfig( &filterConfig ) );
     TEST_ASSERT_EQUAL( FMAC_REQUEST_ERROR, Fmac_Set_FilterStart() );
     TEST_ASSERT_EQUAL( FMAC_REQUEST_ERROR, Fmac_Set_FilterStop() );
-    TEST_ASSERT_EQUAL( FMAC_REQUEST_ERROR, Fmac_Set_FilterPreload( NULL, 0u, NULL, 0u ) );
+    TEST_ASSERT_EQUAL( FMAC_REQUEST_ERROR, Fmac_Set_FilterPreload( FMAC_NULL_PTR, 0u, FMAC_NULL_PTR, 0u ) );
     TEST_ASSERT_EQUAL( FMAC_REQUEST_ERROR, Fmac_Get_FilterState( &filterState ) );
     TEST_ASSERT_EQUAL( FMAC_REQUEST_ERROR, Fmac_Set_FilterProcess( utFmac_Input, sampleCnt, result, sampleCnt ) );
     TEST_ASSERT_EQUAL( FMAC_REQUEST_ERROR, Fmac_Set_StreamStart( &streamRequest ) );
@@ -637,7 +637,7 @@ void Ut_Fmac_Init_Isr_ConfiguresNvic( void )
 
 
 /**
- * \brief   Fmac_Init() rejects a NULL configuration, an invalid transfer mode and a second initialization.
+ * \brief   Fmac_Init() rejects an FMAC_NULL_PTR configuration, an invalid transfer mode and a second initialization.
  *
  * \par Expected results
  * - FMAC_REQUEST_ERROR without any Rcc / Nvic call and without a register write (the unit is not reset).
@@ -648,7 +648,7 @@ void Ut_Fmac_Init_InvalidParams_ReturnsError( void )
 #if defined(FMAC)
     fmac_Config_t config = UtFmac_Get_Config( FMAC_XFER_MODE_POLL );
 
-    TEST_ASSERT_EQUAL( FMAC_REQUEST_ERROR, Fmac_Init( NULL ) );
+    TEST_ASSERT_EQUAL( FMAC_REQUEST_ERROR, Fmac_Init( FMAC_NULL_PTR ) );
 
     config.XferMode = FMAC_XFER_MODE_CNT;
     TEST_ASSERT_EQUAL( FMAC_REQUEST_ERROR, Fmac_Init( &config ) );
@@ -898,12 +898,12 @@ void Ut_Fmac_Get_MemoryUsage_TooLarge_ReturnsWordsAboveMemory( void )
 
 
 /**
- * \brief   Fmac_Get_MemoryUsage() rejects an invalid configuration and NULL pointers.
+ * \brief   Fmac_Get_MemoryUsage() rejects an invalid configuration and FMAC_NULL_PTR pointers.
  *
  * \par Expected results
- * - FMAC_REQUEST_ERROR and the count is not written for: NULL configuration, NULL count, function out of the list,
- *   B NULL, 1 or 128 coefficients of a FIR, an IIR with 65 feedforward, 0 or 64 feedback coefficients or A NULL,
- *   gain / clipping / watermark out of the list, a headroom above the memory.
+ * - FMAC_REQUEST_ERROR and the count is not written for: FMAC_NULL_PTR configuration, FMAC_NULL_PTR count, function out
+ *   of the list, B FMAC_NULL_PTR, 1 or 128 coefficients of a FIR, an IIR with 65 feedforward, 0 or 64 feedback
+ *   coefficients or A FMAC_NULL_PTR, gain / clipping / watermark out of the list, a headroom above the memory.
  */
 void Ut_Fmac_Get_MemoryUsage_InvalidConfig_ReturnsError( void )
 {
@@ -912,14 +912,14 @@ void Ut_Fmac_Get_MemoryUsage_InvalidConfig_ReturnsError( void )
     fmac_FilterConfig_t iirBase = UtFmac_Get_IirConfig();
     fmac_SampleCnt_t    wordCnt = UT_FMAC_MEMORY_OVER;
 
-    TEST_ASSERT_EQUAL( FMAC_REQUEST_ERROR, Fmac_Get_MemoryUsage( NULL, &wordCnt ) );
-    TEST_ASSERT_EQUAL( FMAC_REQUEST_ERROR, Fmac_Get_MemoryUsage( &config, NULL ) );
+    TEST_ASSERT_EQUAL( FMAC_REQUEST_ERROR, Fmac_Get_MemoryUsage( FMAC_NULL_PTR, &wordCnt ) );
+    TEST_ASSERT_EQUAL( FMAC_REQUEST_ERROR, Fmac_Get_MemoryUsage( &config, FMAC_NULL_PTR ) );
 
     config.Function = FMAC_FUNC_CNT;
     TEST_ASSERT_EQUAL( FMAC_REQUEST_ERROR, Fmac_Get_MemoryUsage( &config, &wordCnt ) );
 
     config = UtFmac_Get_FirConfig();
-    config.B = NULL;
+    config.B = FMAC_NULL_PTR;
     TEST_ASSERT_EQUAL( FMAC_REQUEST_ERROR, Fmac_Get_MemoryUsage( &config, &wordCnt ) );
 
     config = UtFmac_Get_FirConfig();
@@ -937,7 +937,7 @@ void Ut_Fmac_Get_MemoryUsage_InvalidConfig_ReturnsError( void )
     config.ACount = UT_FMAC_TOO_MANY_IIR_A;
     TEST_ASSERT_EQUAL( FMAC_REQUEST_ERROR, Fmac_Get_MemoryUsage( &config, &wordCnt ) );
     config = iirBase;
-    config.A = NULL;
+    config.A = FMAC_NULL_PTR;
     TEST_ASSERT_EQUAL( FMAC_REQUEST_ERROR, Fmac_Get_MemoryUsage( &config, &wordCnt ) );
 
     config = UtFmac_Get_FirConfig();
@@ -1159,8 +1159,8 @@ void Ut_Fmac_Set_FilterConfig_OutOfMemory_ReturnsErrorWithoutRegisterWrite( void
  * \brief   Fmac_Set_FilterConfig() rejects an invalid configuration before a register is written.
  *
  * \par Expected results
- * - FMAC_REQUEST_ERROR for NULL, B NULL, 1 coefficient, an IIR without feedback coefficients, an invalid gain;
- *   the unit is not reset again and no function is started.
+ * - FMAC_REQUEST_ERROR for FMAC_NULL_PTR, B FMAC_NULL_PTR, 1 coefficient, an IIR without feedback coefficients, an
+ *   invalid gain; the unit is not reset again and no function is started.
  */
 void Ut_Fmac_Set_FilterConfig_InvalidConfig_ReturnsErrorWithoutRegisterWrite( void )
 {
@@ -1169,9 +1169,9 @@ void Ut_Fmac_Set_FilterConfig_InvalidConfig_ReturnsErrorWithoutRegisterWrite( vo
 
     UtFmac_Init( FMAC_XFER_MODE_POLL );
 
-    TEST_ASSERT_EQUAL( FMAC_REQUEST_ERROR, Fmac_Set_FilterConfig( NULL ) );
+    TEST_ASSERT_EQUAL( FMAC_REQUEST_ERROR, Fmac_Set_FilterConfig( FMAC_NULL_PTR ) );
 
-    config.B = NULL;
+    config.B = FMAC_NULL_PTR;
     TEST_ASSERT_EQUAL( FMAC_REQUEST_ERROR, Fmac_Set_FilterConfig( &config ) );
 
     config = UtFmac_Get_FirConfig();
@@ -1279,7 +1279,7 @@ void Ut_Fmac_Set_FilterConfig_CopiesCoefficients_PreloadReloadsOriginal( void )
     }
 
     utFmac_X2Cnt = 0u;
-    TEST_ASSERT_EQUAL( FMAC_REQUEST_OK, Fmac_Set_FilterPreload( NULL, 0u, NULL, 0u ) );
+    TEST_ASSERT_EQUAL( FMAC_REQUEST_OK, Fmac_Set_FilterPreload( FMAC_NULL_PTR, 0u, FMAC_NULL_PTR, 0u ) );
     TEST_ASSERT_EQUAL_UINT32( UT_FMAC_TAPS, utFmac_X2Cnt );
     TEST_ASSERT_EQUAL_INT16_ARRAY( utFmac_CoefB, utFmac_X2Data, UT_FMAC_TAPS );
 #else
@@ -1357,7 +1357,7 @@ void Ut_Fmac_Set_FilterPreload_Fir_LoadsHistoryBehindZeros( void )
     utFmac_X1Cnt    = 0u;
     utFmac_X2Cnt    = 0u;
 
-    TEST_ASSERT_EQUAL( FMAC_REQUEST_OK, Fmac_Set_FilterPreload( utFmac_HistoryIn, UT_FMAC_HISTORY_IN_CNT, NULL, 0u ) );
+    TEST_ASSERT_EQUAL( FMAC_REQUEST_OK, Fmac_Set_FilterPreload( utFmac_HistoryIn, UT_FMAC_HISTORY_IN_CNT, FMAC_NULL_PTR, 0u ) );
 
     TEST_ASSERT_EQUAL_UINT32( UT_FMAC_RESETS_PRELOAD, utFmac_ResetCnt );
     TEST_ASSERT_EQUAL_UINT32( UT_FMAC_LOADS_FIR, utFmac_StartCnt );
@@ -1412,7 +1412,7 @@ void Ut_Fmac_Set_FilterPreload_Iir_LoadsOutputHistory( void )
  *
  * \par Expected results
  * - FMAC_REQUEST_ERROR without a reset of the unit for: a history of N samples (longer than N - 1), a count with a
- *   NULL pointer, an output history for a FIR, an output history longer than M for an IIR.
+ *   FMAC_NULL_PTR pointer, an output history for a FIR, an output history longer than M for an IIR.
  */
 void Ut_Fmac_Set_FilterPreload_InvalidHistory_ReturnsError( void )
 {
@@ -1424,13 +1424,13 @@ void Ut_Fmac_Set_FilterPreload_InvalidHistory_ReturnsError( void )
     UtFmac_Init( FMAC_XFER_MODE_POLL );
     UtFmac_Config( &firConfig );
 
-    TEST_ASSERT_EQUAL( FMAC_REQUEST_ERROR, Fmac_Set_FilterPreload( utFmac_Input, UT_FMAC_TAPS, NULL, 0u ) );
-    TEST_ASSERT_EQUAL( FMAC_REQUEST_ERROR, Fmac_Set_FilterPreload( NULL, UT_FMAC_HISTORY_IN_CNT, NULL, 0u ) );
-    TEST_ASSERT_EQUAL( FMAC_REQUEST_ERROR, Fmac_Set_FilterPreload( NULL, 0u, utFmac_HistoryOut, outCnt ) );
+    TEST_ASSERT_EQUAL( FMAC_REQUEST_ERROR, Fmac_Set_FilterPreload( utFmac_Input, UT_FMAC_TAPS, FMAC_NULL_PTR, 0u ) );
+    TEST_ASSERT_EQUAL( FMAC_REQUEST_ERROR, Fmac_Set_FilterPreload( FMAC_NULL_PTR, UT_FMAC_HISTORY_IN_CNT, FMAC_NULL_PTR, 0u ) );
+    TEST_ASSERT_EQUAL( FMAC_REQUEST_ERROR, Fmac_Set_FilterPreload( FMAC_NULL_PTR, 0u, utFmac_HistoryOut, outCnt ) );
 
     UtFmac_Config( &iirConfig );
-    TEST_ASSERT_EQUAL( FMAC_REQUEST_ERROR, Fmac_Set_FilterPreload( NULL, 0u, utFmac_CoefB, UT_FMAC_FEEDBACK + 1u ) );
-    TEST_ASSERT_EQUAL( FMAC_REQUEST_ERROR, Fmac_Set_FilterPreload( NULL, 0u, NULL, UT_FMAC_HISTORY_OUT_CNT ) );
+    TEST_ASSERT_EQUAL( FMAC_REQUEST_ERROR, Fmac_Set_FilterPreload( FMAC_NULL_PTR, 0u, utFmac_CoefB, UT_FMAC_FEEDBACK + 1u ) );
+    TEST_ASSERT_EQUAL( FMAC_REQUEST_ERROR, Fmac_Set_FilterPreload( FMAC_NULL_PTR, 0u, FMAC_NULL_PTR, UT_FMAC_HISTORY_OUT_CNT ) );
 
     TEST_ASSERT_EQUAL_UINT32( UT_FMAC_RESETS_PRELOAD, utFmac_ResetCnt );
 #else
@@ -1452,18 +1452,18 @@ void Ut_Fmac_Set_FilterPreload_WrongState_ReturnsError( void )
     fmac_FilterConfig_t filterConfig = UtFmac_Get_FirConfig();
     fmac_FilterState_t  filterState  = FMAC_FILTER_UNCONFIGURED;
 
-    TEST_ASSERT_EQUAL( FMAC_REQUEST_ERROR, Fmac_Set_FilterPreload( NULL, 0u, NULL, 0u ) );
+    TEST_ASSERT_EQUAL( FMAC_REQUEST_ERROR, Fmac_Set_FilterPreload( FMAC_NULL_PTR, 0u, FMAC_NULL_PTR, 0u ) );
 
     UtFmac_Init( FMAC_XFER_MODE_POLL );
-    TEST_ASSERT_EQUAL( FMAC_REQUEST_ERROR, Fmac_Set_FilterPreload( NULL, 0u, NULL, 0u ) );
+    TEST_ASSERT_EQUAL( FMAC_REQUEST_ERROR, Fmac_Set_FilterPreload( FMAC_NULL_PTR, 0u, FMAC_NULL_PTR, 0u ) );
 
     UtFmac_Running( &filterConfig );
-    TEST_ASSERT_EQUAL( FMAC_REQUEST_ERROR, Fmac_Set_FilterPreload( NULL, 0u, NULL, 0u ) );
+    TEST_ASSERT_EQUAL( FMAC_REQUEST_ERROR, Fmac_Set_FilterPreload( FMAC_NULL_PTR, 0u, FMAC_NULL_PTR, 0u ) );
 
     TEST_ASSERT_EQUAL( FMAC_REQUEST_OK, Fmac_Set_FilterStop() );
     TEST_ASSERT_EQUAL( FMAC_REQUEST_OK, Fmac_Get_FilterState( &filterState ) );
     TEST_ASSERT_EQUAL( FMAC_FILTER_STOPPED, filterState );
-    TEST_ASSERT_EQUAL( FMAC_REQUEST_OK, Fmac_Set_FilterPreload( NULL, 0u, NULL, 0u ) );
+    TEST_ASSERT_EQUAL( FMAC_REQUEST_OK, Fmac_Set_FilterPreload( FMAC_NULL_PTR, 0u, FMAC_NULL_PTR, 0u ) );
     TEST_ASSERT_EQUAL( FMAC_REQUEST_OK, Fmac_Get_FilterState( &filterState ) );
     TEST_ASSERT_EQUAL( FMAC_FILTER_READY, filterState );
 #else
@@ -1489,8 +1489,8 @@ void Ut_Fmac_Set_FilterPreload_VectorFunction_AcceptsOnlyEmptyHistory( void )
     UtFmac_Config( &filterConfig );
     utFmac_StartCnt = 0u;
 
-    TEST_ASSERT_EQUAL( FMAC_REQUEST_ERROR, Fmac_Set_FilterPreload( utFmac_HistoryIn, outCnt, NULL, 0u ) );
-    TEST_ASSERT_EQUAL( FMAC_REQUEST_OK, Fmac_Set_FilterPreload( NULL, 0u, NULL, 0u ) );
+    TEST_ASSERT_EQUAL( FMAC_REQUEST_ERROR, Fmac_Set_FilterPreload( utFmac_HistoryIn, outCnt, FMAC_NULL_PTR, 0u ) );
+    TEST_ASSERT_EQUAL( FMAC_REQUEST_OK, Fmac_Set_FilterPreload( FMAC_NULL_PTR, 0u, FMAC_NULL_PTR, 0u ) );
     TEST_ASSERT_EQUAL_UINT32( 1u, utFmac_StartCnt );
 #else
     TEST_IGNORE_MESSAGE( UT_FMAC_NO_PERIPH_MSG );
@@ -1689,7 +1689,7 @@ void Ut_Fmac_Set_FilterStop_RunningFilter_StopsAndRequiresPreload( void )
     TEST_ASSERT_EQUAL( FMAC_FILTER_STOPPED, filterState );
     TEST_ASSERT_EQUAL( FMAC_REQUEST_ERROR, Fmac_Set_FilterStart() );
 
-    TEST_ASSERT_EQUAL( FMAC_REQUEST_OK, Fmac_Set_FilterPreload( NULL, 0u, NULL, 0u ) );
+    TEST_ASSERT_EQUAL( FMAC_REQUEST_OK, Fmac_Set_FilterPreload( FMAC_NULL_PTR, 0u, FMAC_NULL_PTR, 0u ) );
     TEST_ASSERT_EQUAL( FMAC_REQUEST_OK, Fmac_Set_FilterStart() );
     TEST_ASSERT_EQUAL( FMAC_REQUEST_OK, Fmac_Get_FilterState( &filterState ) );
     TEST_ASSERT_EQUAL( FMAC_FILTER_RUNNING, filterState );
@@ -1907,8 +1907,8 @@ void Ut_Fmac_Set_FilterProcess_Isr_HandlerServesRequest( void )
  * \brief   Fmac_Set_FilterProcess() rejects invalid parameters and a wrong state of the module.
  *
  * \par Expected results
- * - FMAC_REQUEST_ERROR for: not initialized, filter not running (ready), NULL input, NULL output, no input sample,
- *   an output buffer smaller than the count of the results; nothing is moved.
+ * - FMAC_REQUEST_ERROR for: not initialized, filter not running (ready), FMAC_NULL_PTR input, FMAC_NULL_PTR output, no
+ *   input sample, an output buffer smaller than the count of the results; nothing is moved.
  * - A second request while one is in progress is rejected.
  */
 void Ut_Fmac_Set_FilterProcess_InvalidRequest_ReturnsError( void )
@@ -1925,8 +1925,8 @@ void Ut_Fmac_Set_FilterProcess_InvalidRequest_ReturnsError( void )
     TEST_ASSERT_EQUAL( FMAC_REQUEST_ERROR, UtFmac_StartBlock() );
 
     TEST_ASSERT_EQUAL( FMAC_REQUEST_OK, Fmac_Set_FilterStart() );
-    TEST_ASSERT_EQUAL( FMAC_REQUEST_ERROR, Fmac_Set_FilterProcess( NULL, sampleCnt, output, sampleCnt ) );
-    TEST_ASSERT_EQUAL( FMAC_REQUEST_ERROR, Fmac_Set_FilterProcess( utFmac_Input, sampleCnt, NULL, sampleCnt ) );
+    TEST_ASSERT_EQUAL( FMAC_REQUEST_ERROR, Fmac_Set_FilterProcess( FMAC_NULL_PTR, sampleCnt, output, sampleCnt ) );
+    TEST_ASSERT_EQUAL( FMAC_REQUEST_ERROR, Fmac_Set_FilterProcess( utFmac_Input, sampleCnt, FMAC_NULL_PTR, sampleCnt ) );
     TEST_ASSERT_EQUAL( FMAC_REQUEST_ERROR, Fmac_Set_FilterProcess( utFmac_Input, 0u, output, sampleCnt ) );
     TEST_ASSERT_EQUAL( FMAC_REQUEST_ERROR, Fmac_Set_FilterProcess( utFmac_Input, sampleCnt, output, sampleCnt - 1u ) );
 
@@ -1978,7 +1978,7 @@ void Ut_Fmac_Set_FilterProcess_Overflow_ReportsErrorAndAbortsRequest( void )
     TEST_ASSERT_BITS_LOW( FMAC_CR_WIEN | FMAC_CR_RIEN, FMAC->CR );
 
     TEST_ASSERT_EQUAL( FMAC_REQUEST_ERROR, UtFmac_StartBlock() );
-    TEST_ASSERT_EQUAL( FMAC_REQUEST_OK, Fmac_Set_FilterPreload( NULL, 0u, NULL, 0u ) );
+    TEST_ASSERT_EQUAL( FMAC_REQUEST_OK, Fmac_Set_FilterPreload( FMAC_NULL_PTR, 0u, FMAC_NULL_PTR, 0u ) );
     TEST_ASSERT_EQUAL( FMAC_REQUEST_OK, Fmac_Set_FilterStart() );
     TEST_ASSERT_EQUAL( FMAC_REQUEST_OK, Fmac_Get_XferState( &xferState ) );
     TEST_ASSERT_EQUAL( FMAC_XFER_STATE_IDLE, xferState );
@@ -2123,11 +2123,11 @@ void Ut_Fmac_Task_NotInitializedOrIdle_DoesNothing( void )
 /* ======================== STATE GETTERS AND INTERRUPT ===================== */
 
 /**
- * \brief   The state getters reject a NULL pointer and a module which is not initialized.
+ * \brief   The state getters reject an FMAC_NULL_PTR pointer and a module which is not initialized.
  *
  * \par Expected results
  * - FMAC_REQUEST_ERROR for Fmac_Get_FilterState(), Fmac_Get_XferState() and Fmac_Get_XferError() before the
- *   initialization (the value is not written) and for a NULL pointer after it.
+ *   initialization (the value is not written) and for an FMAC_NULL_PTR pointer after it.
  */
 void Ut_Fmac_Get_State_NullOrNotInitialized_ReturnsError( void )
 {
@@ -2144,9 +2144,9 @@ void Ut_Fmac_Get_State_NullOrNotInitialized_ReturnsError( void )
     TEST_ASSERT_EQUAL( FMAC_XFER_ERROR_ALL, xferError );
 
     UtFmac_Init( FMAC_XFER_MODE_POLL );
-    TEST_ASSERT_EQUAL( FMAC_REQUEST_ERROR, Fmac_Get_FilterState( NULL ) );
-    TEST_ASSERT_EQUAL( FMAC_REQUEST_ERROR, Fmac_Get_XferState( NULL ) );
-    TEST_ASSERT_EQUAL( FMAC_REQUEST_ERROR, Fmac_Get_XferError( NULL ) );
+    TEST_ASSERT_EQUAL( FMAC_REQUEST_ERROR, Fmac_Get_FilterState( FMAC_NULL_PTR ) );
+    TEST_ASSERT_EQUAL( FMAC_REQUEST_ERROR, Fmac_Get_XferState( FMAC_NULL_PTR ) );
+    TEST_ASSERT_EQUAL( FMAC_REQUEST_ERROR, Fmac_Get_XferError( FMAC_NULL_PTR ) );
 #else
     TEST_IGNORE_MESSAGE( UT_FMAC_NO_PERIPH_MSG );
 #endif /* FMAC */
@@ -2158,7 +2158,8 @@ void Ut_Fmac_Get_State_NullOrNotInitialized_ReturnsError( void )
  *
  * \par Expected results
  * - After the initialization the priority is passed to Nvic and read from it, an Nvic error is returned as an error.
- * - Before the initialization both functions return FMAC_REQUEST_ERROR without an Nvic call, Get with NULL too.
+ * - Before the initialization both functions return FMAC_REQUEST_ERROR without an Nvic call, Get with FMAC_NULL_PTR
+ *   too.
  */
 void Ut_Fmac_IrqPriority_SetAndGet_UseNvic( void )
 {
@@ -2182,7 +2183,7 @@ void Ut_Fmac_IrqPriority_SetAndGet_UseNvic( void )
     Nvic_Get_PeriphIrq_Prio_ExpectAndReturn( NVIC_PERIPH_IRQ_FMAC, &irqPrio, NVIC_REQUEST_ERROR );
     TEST_ASSERT_EQUAL( FMAC_REQUEST_ERROR, Fmac_Get_IrqPriority( &irqPrio ) );
 
-    TEST_ASSERT_EQUAL( FMAC_REQUEST_ERROR, Fmac_Get_IrqPriority( NULL ) );
+    TEST_ASSERT_EQUAL( FMAC_REQUEST_ERROR, Fmac_Get_IrqPriority( FMAC_NULL_PTR ) );
 #else
     TEST_IGNORE_MESSAGE( UT_FMAC_NO_PERIPH_MSG );
 #endif /* FMAC */
@@ -2197,7 +2198,7 @@ void Ut_Fmac_IrqPriority_SetAndGet_UseNvic( void )
  * - 0.5 is 16384, -0.5 is -16384, 0 is 0, 1.0 and above saturate to 32767, -1.0 and below to -32768, the largest
  *   representable float below 1 is 32767.
  * - 0.4 LSB rounds to 0, 0.6 LSB to 1, -0.6 LSB to -1.
- * - A NaN and a NULL pointer are rejected, the sample is not written.
+ * - A NaN and an FMAC_NULL_PTR pointer are rejected, the sample is not written.
  * - No initialization is needed.
  */
 void Ut_Fmac_Get_FromFloat_ConvertsRoundsAndSaturates( void )
@@ -2234,7 +2235,7 @@ void Ut_Fmac_Get_FromFloat_ConvertsRoundsAndSaturates( void )
 
     sample = UT_FMAC_SAMPLE_ONE_LSB;
     TEST_ASSERT_EQUAL( FMAC_REQUEST_ERROR, Fmac_Get_FromFloat( notANumber, &sample ) );
-    TEST_ASSERT_EQUAL( FMAC_REQUEST_ERROR, Fmac_Get_FromFloat( UT_FMAC_FLOAT_HALF, NULL ) );
+    TEST_ASSERT_EQUAL( FMAC_REQUEST_ERROR, Fmac_Get_FromFloat( UT_FMAC_FLOAT_HALF, FMAC_NULL_PTR ) );
     TEST_ASSERT_EQUAL_INT16( UT_FMAC_SAMPLE_ONE_LSB, sample );
 #else
     TEST_IGNORE_MESSAGE( UT_FMAC_NO_PERIPH_MSG );
@@ -2246,7 +2247,7 @@ void Ut_Fmac_Get_FromFloat_ConvertsRoundsAndSaturates( void )
  * \brief   Fmac_Get_ToFloat() converts a q1.15 sample to a floating point value.
  *
  * \par Expected results
- * - 16384 is 0.5, -32768 is -1.0, 0 is 0.0, 1 is 2^-15; a NULL pointer is rejected.
+ * - 16384 is 0.5, -32768 is -1.0, 0 is 0.0, 1 is 2^-15; an FMAC_NULL_PTR pointer is rejected.
  */
 void Ut_Fmac_Get_ToFloat_ConvertsSamples( void )
 {
@@ -2261,7 +2262,7 @@ void Ut_Fmac_Get_ToFloat_ConvertsSamples( void )
     TEST_ASSERT_EQUAL_FLOAT( UT_FMAC_FLOAT_ZERO, value );
     TEST_ASSERT_EQUAL( FMAC_REQUEST_OK, Fmac_Get_ToFloat( UT_FMAC_SAMPLE_ONE_LSB, &value ) );
     TEST_ASSERT_EQUAL_FLOAT( UT_FMAC_FLOAT_LSB, value );
-    TEST_ASSERT_EQUAL( FMAC_REQUEST_ERROR, Fmac_Get_ToFloat( UT_FMAC_SAMPLE_HALF, NULL ) );
+    TEST_ASSERT_EQUAL( FMAC_REQUEST_ERROR, Fmac_Get_ToFloat( UT_FMAC_SAMPLE_HALF, FMAC_NULL_PTR ) );
 #else
     TEST_IGNORE_MESSAGE( UT_FMAC_NO_PERIPH_MSG );
 #endif /* FMAC */
@@ -2494,8 +2495,8 @@ void Ut_Fmac_Set_StreamStart_CallbackStopsStream_EndsProcessing( void )
  *
  * \par Expected results
  * - FMAC_REQUEST_ERROR when not initialized and when the filter does not run (ready).
- * - FMAC_REQUEST_ERROR for: NULL request, NULL input, NULL output, a size of 1 sample, different sizes, a buffer
- *   mode out of the list; the unit is not reset by a rejected request.
+ * - FMAC_REQUEST_ERROR for: FMAC_NULL_PTR request, FMAC_NULL_PTR input, FMAC_NULL_PTR output, a size of 1 sample,
+ *   different sizes, a buffer mode out of the list; the unit is not reset by a rejected request.
  * - A valid request is accepted, a second one while the stream is in progress is rejected.
  */
 void Ut_Fmac_Set_StreamStart_InvalidRequest_ReturnsError( void )
@@ -2514,13 +2515,13 @@ void Ut_Fmac_Set_StreamStart_InvalidRequest_ReturnsError( void )
     TEST_ASSERT_EQUAL( FMAC_REQUEST_OK, Fmac_Set_FilterStart() );
     resetCnt = utFmac_ResetCnt;
 
-    TEST_ASSERT_EQUAL( FMAC_REQUEST_ERROR, Fmac_Set_StreamStart( NULL ) );
+    TEST_ASSERT_EQUAL( FMAC_REQUEST_ERROR, Fmac_Set_StreamStart( FMAC_NULL_PTR ) );
 
-    streamRequest.Input = NULL;
+    streamRequest.Input = FMAC_NULL_PTR;
     TEST_ASSERT_EQUAL( FMAC_REQUEST_ERROR, Fmac_Set_StreamStart( &streamRequest ) );
 
     streamRequest = UtFmac_Get_StreamRequest( FMAC_BUFFER_CIRCULAR );
-    streamRequest.Output = NULL;
+    streamRequest.Output = FMAC_NULL_PTR;
     TEST_ASSERT_EQUAL( FMAC_REQUEST_ERROR, Fmac_Set_StreamStart( &streamRequest ) );
 
     streamRequest = UtFmac_Get_StreamRequest( FMAC_BUFFER_CIRCULAR );
@@ -2806,7 +2807,7 @@ void Ut_Fmac_Set_FilterProcess_VectorLoadNeverCompletes_ReturnsError( void )
     TEST_ASSERT_EQUAL( FMAC_FILTER_STOPPED, filterState );
 
     utFmac_NoLoadDone = FMAC_FUNCTION_INACTIVE;
-    TEST_ASSERT_EQUAL( FMAC_REQUEST_OK, Fmac_Set_FilterPreload( NULL, 0u, NULL, 0u ) );
+    TEST_ASSERT_EQUAL( FMAC_REQUEST_OK, Fmac_Set_FilterPreload( FMAC_NULL_PTR, 0u, FMAC_NULL_PTR, 0u ) );
     TEST_ASSERT_EQUAL( FMAC_REQUEST_OK, Fmac_Set_FilterStart() );
     TEST_ASSERT_EQUAL( FMAC_REQUEST_OK, UtFmac_StartBlock() );
 #else
@@ -2879,7 +2880,7 @@ void Ut_Fmac_Init_Dma_ConfiguredChannels_AreUsed( void )
     config.DmaWriteChannelId = GPDMA_CHANNEL_3;
     config.DmaReadChannelId  = GPDMA_CHANNEL_4;
     config.DmaPriority       = GPDMA_PRIORITY_HIGH;
-    config.XferHalfCallback  = NULL;
+    config.XferHalfCallback  = FMAC_NULL_PTR;
 
     UtFmac_ModelStart();
     UtFmac_Expect_Init( FMAC_XFER_MODE_DMA );
@@ -3467,7 +3468,7 @@ void Ut_Fmac_Set_FilterProcess_Dma_ArmingFails_ReturnsError( void )
 
         utFmac_GpdmaFailId  = UT_FMAC_GPDMA_NONE;
         utFmac_GpdmaFailNth = 0u;
-        TEST_ASSERT_EQUAL( FMAC_REQUEST_OK, Fmac_Set_FilterPreload( NULL, 0u, NULL, 0u ) );
+        TEST_ASSERT_EQUAL( FMAC_REQUEST_OK, Fmac_Set_FilterPreload( FMAC_NULL_PTR, 0u, FMAC_NULL_PTR, 0u ) );
         TEST_ASSERT_EQUAL( FMAC_REQUEST_OK, Fmac_Set_FilterStart() );
     }
 
