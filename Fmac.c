@@ -253,9 +253,9 @@ static void                Fmac_Dma_Error          ( void );
 #define FMAC_SR_ERROR_MASK               ( FMAC_SR_SAT | FMAC_SR_UNFL | FMAC_SR_OVFL )
 
 /** Errors which end the request (the data of the request are lost, the pipeline of the filter is undefined) */
-#define FMAC_XFER_ERROR_FATAL            ( FMAC_XFER_ERROR_UNDERFLOW | \
-                                           FMAC_XFER_ERROR_OVERFLOW  | \
-                                           FMAC_XFER_ERROR_DMA         )
+#define FMAC_XFER_ERROR_FATAL            ( (uint32_t)FMAC_XFER_ERROR_UNDERFLOW | \
+                                           (uint32_t)FMAC_XFER_ERROR_OVERFLOW  | \
+                                           (uint32_t)FMAC_XFER_ERROR_DMA         )
 
 /** Interrupt enable bits of the error flags of FMAC_CR */
 #define FMAC_CR_ERROR_IRQ_MASK           ( FMAC_CR_SATIEN | FMAC_CR_UNFLIEN | FMAC_CR_OVFLIEN )
@@ -342,7 +342,7 @@ fmac_ModuleVersion_t Fmac_Get_ModuleVersion( void )
  * Default configuration: POLL transfer mode, DMA1 stream 0 for the input data and stream 1 for the results at
  * low priority (DMA mode only), interrupt priority 0, no callback.
  *
- * \param fmacConfig [out]: Pointer to store default configuration. Must not be NULL.
+ * \param fmacConfig [out]: Pointer to store default configuration. Must not be FMAC_NULL_PTR.
  *
  * \return Function processing state. Returns \ref FMAC_REQUEST_OK if request
  *         was processed without problems. Otherwise returns \ref FMAC_REQUEST_ERROR.
@@ -392,7 +392,7 @@ fmac_RequestState_t Fmac_Get_DefaultConfig( fmac_Config_t * const fmacConfig )
  *        DMA mode, the DMA controller, the two different channels and the priority shall be valid; otherwise
  *        \ref FMAC_REQUEST_ERROR and nothing changes.
  *
- * \param fmacConfig [in]: Pointer to Fmac configuration, see \ref fmac_Config_t. Must not be NULL.
+ * \param fmacConfig [in]: Pointer to Fmac configuration, see \ref fmac_Config_t. Must not be FMAC_NULL_PTR.
  *
  * \return Function processing state. Returns \ref FMAC_REQUEST_OK if request
  *         was processed without problems. Otherwise returns \ref FMAC_REQUEST_ERROR.
@@ -502,6 +502,8 @@ void Fmac_Task( void )
     {
         /* The module is not initialized or the interrupt serves the request */
     }
+#else
+    return;
 #endif /* FMAC */
 }
 
@@ -514,8 +516,8 @@ void Fmac_Task( void )
  * \ref FMAC_MEMORY_WORDS (then \ref Fmac_Set_FilterConfig rejects the configuration). The function needs no
  * initialization and touches no register.
  *
- * \param filterConfig [in]:  Pointer to the filter configuration. Must not be NULL.
- * \param wordCnt      [out]: Pointer to store the count of the words. Must not be NULL.
+ * \param filterConfig [in]:  Pointer to the filter configuration. Must not be FMAC_NULL_PTR.
+ * \param wordCnt      [out]: Pointer to store the count of the words. Must not be FMAC_NULL_PTR.
  *
  * \return Function processing state. Returns \ref FMAC_REQUEST_OK if the configuration is valid (the function, the
  *         coefficients and their counts, the gain, the clipping, the watermarks, the headroom).
@@ -567,7 +569,8 @@ fmac_RequestState_t Fmac_Get_MemoryUsage( const fmac_FilterConfig_t * const filt
  * buffer (M samples). The coefficients are copied, the arrays of the configuration need not stay valid. A running
  * filter is not reconfigured.
  *
- * \param filterConfig [in]: Pointer to the filter configuration, see \ref fmac_FilterConfig_t. Must not be NULL.
+ * \param filterConfig [in]: Pointer to the filter configuration, see \ref fmac_FilterConfig_t. Must not be
+ *                           FMAC_NULL_PTR.
  *
  * \return Function processing state. Returns \ref FMAC_REQUEST_OK if request was processed without problems.
  *         Otherwise returns \ref FMAC_REQUEST_ERROR (the filter is then not configured).
@@ -755,9 +758,9 @@ fmac_RequestState_t Fmac_Set_FilterStop( void )
  * first and the most recent sample last, behind as many zero samples as the history is shorter than the buffer. A
  * history of \c inputCnt samples is the input before the first sample of the next request.
  *
- * \param inputHistory  [in]: History of the input, may be NULL for \p inputCnt equal to 0.
+ * \param inputHistory  [in]: History of the input, may be FMAC_NULL_PTR for \p inputCnt equal to 0.
  * \param inputCnt      [in]: Count of the input history samples, at most N - 1 (0 for a vector function).
- * \param outputHistory [in]: History of the output of an IIR, may be NULL for \p outputCnt equal to 0.
+ * \param outputHistory [in]: History of the output of an IIR, may be FMAC_NULL_PTR for \p outputCnt equal to 0.
  * \param outputCnt     [in]: Count of the output history samples, at most M (0 for the other functions).
  *
  * \return Function processing state. Returns \ref FMAC_REQUEST_OK if request was processed without problems.
@@ -854,7 +857,7 @@ fmac_RequestState_t Fmac_Set_FilterPreload( const fmac_Sample_t * const inputHis
 /**
  * \brief Returns the state of the filter.
  *
- * \param filterState [out]: Pointer to store the state of the filter. Must not be NULL.
+ * \param filterState [out]: Pointer to store the state of the filter. Must not be FMAC_NULL_PTR.
  *
  * \return Function processing state. Returns \ref FMAC_REQUEST_OK if request was processed without problems.
  *         Otherwise returns \ref FMAC_REQUEST_ERROR (also if the module is not initialized).
@@ -898,9 +901,9 @@ fmac_RequestState_t Fmac_Get_FilterState( fmac_FilterState_t * const filterState
  *
  * In DMA mode a request has at most \ref FMAC_DMA_SAMPLE_CNT_MAX samples.
  *
- * \param input     [in]:  Input samples. Must not be NULL.
+ * \param input     [in]:  Input samples. Must not be FMAC_NULL_PTR.
  * \param inputCnt  [in]:  Count of the input samples, at least 1.
- * \param output    [out]: Buffer of the results. Must not be NULL.
+ * \param output    [out]: Buffer of the results. Must not be FMAC_NULL_PTR.
  * \param outputCnt [in]:  Size of the output buffer in samples, at least the count of the results.
  *
  * \return Function processing state. Returns \ref FMAC_REQUEST_OK if request was processed without problems.
@@ -973,7 +976,7 @@ fmac_RequestState_t Fmac_Set_FilterProcess( const fmac_Sample_t * const input,
  * pass: the state returns to \ref FMAC_XFER_STATE_IDLE and the complete callback is called. The filter has to run and
  * no request may be in progress.
  *
- * \param streamRequest [in]: Pointer to the stream request. Must not be NULL.
+ * \param streamRequest [in]: Pointer to the stream request. Must not be FMAC_NULL_PTR.
  *
  * \return Function processing state. Returns \ref FMAC_REQUEST_OK if request was processed without problems.
  *         Otherwise returns \ref FMAC_REQUEST_ERROR.
@@ -1064,7 +1067,7 @@ fmac_RequestState_t Fmac_Set_StreamStop( void )
 /**
  * \brief Returns the state of the processing of the data.
  *
- * \param xferState [out]: Pointer to store the state. Must not be NULL.
+ * \param xferState [out]: Pointer to store the state. Must not be FMAC_NULL_PTR.
  *
  * \return Function processing state. Returns \ref FMAC_REQUEST_OK if request was processed without problems.
  *         Otherwise returns \ref FMAC_REQUEST_ERROR (also if the module is not initialized).
@@ -1097,7 +1100,7 @@ fmac_RequestState_t Fmac_Get_XferState( fmac_XferState_t * const xferState )
 /**
  * \brief Returns the errors of the current or of the last request (bit mask of \ref fmac_XferError_t).
  *
- * \param xferError [out]: Pointer to store the errors. Must not be NULL.
+ * \param xferError [out]: Pointer to store the errors. Must not be FMAC_NULL_PTR.
  *
  * \return Function processing state. Returns \ref FMAC_REQUEST_OK if request was processed without problems.
  *         Otherwise returns \ref FMAC_REQUEST_ERROR (also if the module is not initialized).
@@ -1131,7 +1134,7 @@ fmac_RequestState_t Fmac_Get_XferError( fmac_XferError_t * const xferError )
  * \brief Converts a floating point value to a q1.15 sample (rounded to the nearest, saturated to the q1.15 range).
  *
  * \param value  [in]:  Value to convert. A NaN is rejected.
- * \param sample [out]: Pointer to store the sample. Must not be NULL.
+ * \param sample [out]: Pointer to store the sample. Must not be FMAC_NULL_PTR.
  *
  * \return Function processing state. Returns \ref FMAC_REQUEST_OK if request was processed without problems.
  *         Otherwise returns \ref FMAC_REQUEST_ERROR.
@@ -1183,7 +1186,7 @@ fmac_RequestState_t Fmac_Get_FromFloat( float value, fmac_Sample_t * const sampl
  * \brief Converts a q1.15 sample to a floating point value.
  *
  * \param sample [in]:  Sample to convert.
- * \param value  [out]: Pointer to store the value. Must not be NULL.
+ * \param value  [out]: Pointer to store the value. Must not be FMAC_NULL_PTR.
  *
  * \return Function processing state. Returns \ref FMAC_REQUEST_OK if request was processed without problems.
  *         Otherwise returns \ref FMAC_REQUEST_ERROR.
@@ -1255,7 +1258,7 @@ fmac_RequestState_t Fmac_Set_IrqPriority( fmac_IrqPrio_t irqPrio )
 /**
  * \brief Gets the priority of the FMAC interrupt (Nvic).
  *
- * \param irqPrio [out]: Pointer to store the interrupt priority. Must not be NULL.
+ * \param irqPrio [out]: Pointer to store the interrupt priority. Must not be FMAC_NULL_PTR.
  *
  * \return Function processing state. Returns \ref FMAC_REQUEST_OK if request was processed without problems.
  *         Otherwise returns \ref FMAC_REQUEST_ERROR (also if the module is not initialized).
@@ -1459,7 +1462,7 @@ static fmac_RequestState_t Fmac_Check_FilterConfig( const fmac_FilterConfig_t * 
 /**
  * \brief Checks a history of a preload: the count is within the limit and the pointer is valid for a non empty history.
  *
- * \param history    [in]: Pointer to the history, may be NULL for an empty history.
+ * \param history    [in]: Pointer to the history, may be FMAC_NULL_PTR for an empty history.
  * \param historyCnt [in]: Count of the history samples.
  * \param maxCnt     [in]: Largest accepted count.
  *
@@ -2946,7 +2949,7 @@ static void Fmac_Report_Errors( fmac_XferError_t newErrors )
 {
     fmac_RuntimeData.XferError = (fmac_XferError_t)( (uint32_t)fmac_RuntimeData.XferError | (uint32_t)newErrors );
 
-    if( (uint32_t)FMAC_XFER_ERROR_NONE != ( (uint32_t)newErrors & (uint32_t)FMAC_XFER_ERROR_FATAL ) )
+    if( (uint32_t)FMAC_XFER_ERROR_NONE != ( (uint32_t)newErrors & FMAC_XFER_ERROR_FATAL ) )
     {
         Fmac_Abort_Request();
     }
